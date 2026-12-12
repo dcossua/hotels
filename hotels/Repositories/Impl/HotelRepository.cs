@@ -1,7 +1,6 @@
-﻿using hotels.Models;
-using Newtonsoft.Json;
-using System.Collections.Generic;
-using System.IO;
+﻿using System.Text.Json;
+using System.Text.Json.Serialization;
+using hotels.Models;
 
 namespace hotels.Repositories.Impl
 {
@@ -10,6 +9,15 @@ namespace hotels.Repositories.Impl
     /// </summary>
     public class HotelRepository : IHotelRepository
     {
+        /// <summary>
+        /// How to read the JSON: ignore upper/lower case in property names and read enums as text.
+        /// </summary>
+        private static readonly JsonSerializerOptions JsonOptions = new()
+        {
+            PropertyNameCaseInsensitive = true,
+            Converters = { new JsonStringEnumConverter() }
+        };
+
         private readonly string _filePath;
 
         /// <summary>
@@ -36,8 +44,18 @@ namespace hotels.Repositories.Impl
             // Read the file content
             var json = File.ReadAllText(_filePath);
 
-            // Deserialize the content
-            return JsonConvert.DeserializeObject<List<Hotel>>(json) ?? new List<Hotel>(); // Deserialization
+            // Deserialize the JSON into a list of hotels
+            return JsonSerializer.Deserialize<List<Hotel>>(json, JsonOptions) ?? new List<Hotel>();
+        }
+
+        /// <summary>
+        /// Gets a hotel by its id.
+        /// </summary>
+        /// <param name="id">The hotel id.</param>
+        /// <returns>The <see cref="Hotel"/>, or <c>null</c> if there is no hotel with that id.</returns>
+        public Hotel? GetHotelById(int id)
+        {
+            return GetHotels().FirstOrDefault(hotel => hotel.Id == id);
         }
     }
 }

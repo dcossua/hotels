@@ -79,5 +79,35 @@ namespace hotels.Tests
             // Assert
             Assert.Empty(hotels);
         }
+
+
+        [Fact]
+        public void GetHotelById_ExistingId_ReturnsThatHotel()
+        {
+            // Arrange
+            File.WriteAllText(_filePath, """[ { "id": 1, "name": "Hotel 1" }, { "id": 2, "name": "Hotel 2" } ]""");
+            var repository = new HotelRepository(_filePath);
+
+            // Act
+            var hotel = repository.GetHotelById(2);
+
+            // Assert
+            Assert.NotNull(hotel);
+            Assert.Equal("Hotel 2", hotel.Name);
+        }
+
+        [Fact]
+        public void GetHotelById_UnknownId_ReturnsNull()
+        {
+            // Arrange
+            File.WriteAllText(_filePath, """[ { "id": 1, "name": "Hotel 1" } ]""");
+            var repository = new HotelRepository(_filePath);
+
+            // Act
+            var hotel = repository.GetHotelById(99);
+
+            // Assert
+            Assert.Null(hotel);
+        }
     }
 }

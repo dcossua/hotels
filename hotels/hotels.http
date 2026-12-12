@@ -1,6 +1,13 @@
 @hotels_HostAddress = http://localhost:5023
 
-GET {{hotels_HostAddress}}/weatherforecast/
+### Get all hotels
+GET {{hotels_HostAddress}}/api/hotels
 Accept: application/json
 
-###
+### Get one hotel
+GET {{hotels_HostAddress}}/api/hotels/2
+Accept: application/json
+
+### Hotel that does not exist (404)
+GET {{hotels_HostAddress}}/api/hotels/99
+Accept: application/json

@@ -22,6 +22,8 @@ namespace hotels.Tests
             // so we test only the controller, without reading any file.
             var repository = new Mock<IHotelRepository>();
             repository.Setup(r => r.GetHotels()).Returns(_hotels);
+            repository.Setup(r => r.GetHotelById(It.IsAny<int>()))
+                      .Returns((int id) => _hotels.FirstOrDefault(h => h.Id == id));
 
             _controller = new HotelsController(repository.Object);
         }
@@ -54,16 +56,6 @@ namespace hotels.Tests
         {
             // Act
             var result = _controller.GetHotelDetail(99);
-
-            // Assert
-            Assert.IsType<NotFoundObjectResult>(result.Result);
-        }
-
-        [Fact]
-        public void GetHotelDetail_NullId_ReturnsNotFound()
-        {
-            // Act
-            var result = _controller.GetHotelDetail(null);
 
             // Assert
             Assert.IsType<NotFoundObjectResult>(result.Result);

@@ -30,17 +30,12 @@ namespace hotels.Controllers
         /// <param name="id">Hotel ID</param>
         /// <returns>The specified hotel or an error message if it was not found</returns>
         // GET: /api/hotels/{id}
-        [HttpGet("{id}")]
-        public ActionResult<Hotel> GetHotelDetail(int? id)
+        [HttpGet("{id:int}")]
+        public ActionResult<Hotel> GetHotelDetail(int id)
         {
-            // Check if the hotel ID is null
-            if (id == null)
-            {
-                return NotFound(Messages.GetMessage("Error_HotelNotFound"));
-            }
 
             // Get the hotel by ID
-            var hotel = _repository.GetHotels().FirstOrDefault(m => m.Id == id);
+            var hotel = _repository.GetHotelById(id);
 
             // Check if the hotel is null
             if (hotel == null)

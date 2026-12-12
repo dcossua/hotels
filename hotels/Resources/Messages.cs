@@ -18,7 +18,7 @@ namespace hotels.Resources
         /// <returns>Message associated with the specfied key</returns>
         public static string GetMessage(string key)
         {
-            return _resourceManager.GetString(key);
+            return _resourceManager.GetString(key) ?? key;
         }
     }
 }

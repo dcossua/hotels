@@ -14,11 +14,11 @@ namespace hotels.Models
         /// <summary>
         /// Get or set the hotel name.
         /// </summary>
-        public string Name { get; set; }
+        public string Name { get; set; } = string.Empty;
         /// <summary>
         /// Get or set the hotel location.
         /// </summary>
-        public string Location { get; set; }
+        public string Location { get; set; } = string.Empty;
         /// <summary>
         /// Get or set the hotel rating.
         /// </summary>
@@ -26,11 +26,11 @@ namespace hotels.Models
         /// <summary>
         /// Get or set the hotel image URL.
         /// </summary>
-        public string ImageUrl { get; set; }
+        public string ImageUrl { get; set; } = string.Empty;
         /// <summary>
         /// Get or set the hotel dates of travel.
         /// </summary>
-        public List<string> DatesOfTravel { get; set; }
+        public List<string> DatesOfTravel { get; set; } = new();
         /// <summary>
         /// Get or set the hotel board basis.
         /// </summary>
@@ -38,6 +38,6 @@ namespace hotels.Models
         /// <summary>
         /// Get or set the hotel rooms.
         /// </summary>
-        public List<Room> Rooms { get; set; }
+        public List<Room> Rooms { get; set; } = new();
     }
 }
