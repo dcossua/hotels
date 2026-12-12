@@ -21,7 +21,7 @@ namespace hotels.Tests
             // The controller needs a repository. We give it a fake one (a mock)
             // so we test only the controller, without reading any file.
             var repository = new Mock<IHotelRepository>();
-            repository.Setup(r => r.GetHotels()).Returns(_hotels);
+            repository.Setup(r => r.GetHotels(It.IsAny<HotelFilter>())).Returns(_hotels);
             repository.Setup(r => r.GetHotelById(It.IsAny<int>()))
                       .Returns((int id) => _hotels.FirstOrDefault(h => h.Id == id));
 
@@ -40,7 +40,7 @@ namespace hotels.Tests
         public void GetAllHotels_ReturnsOkWithAllHotels()
         {
             // Act
-            var result = _controller.GetAllHotels();
+            var result = _controller.GetAllHotels(new HotelFilter());
 
             // Assert
             var ok = Assert.IsType<OkObjectResult>(result.Result);

@@ -17,14 +17,35 @@ namespace hotels.Repositories.Impl
         }
 
         /// <summary>
-        /// Gets all hotels.
+        /// Gets the hotels that match the filter.
         /// </summary>
+        /// <param name="filter">The search criteria. Empty criteria are ignored.</param>
         /// <returns>A list of <see cref="Hotel"/></returns>
-        public List<Hotel> GetHotels()
+        public List<Hotel> GetHotels(HotelFilter filter)
         {
             // Include: also load each hotel's rooms (they live in another table)
             // AsNoTracking: we only read, so EF doesn't need to watch for changes
-            return _db.Hotels.Include(h => h.Rooms).AsNoTracking().ToList();
+            IQueryable<Hotel> query = _db.Hotels.Include(h => h.Rooms).AsNoTracking();
+
+            // Nothing has been read from the database yet: each Where adds a condition
+            // to the SQL query, and only the ToList() at the end runs it
+            if (!string.IsNullOrWhiteSpace(filter.Location))
+            {
+                var location = filter.Location.ToLower();
+                query = query.Where(h => h.Location.ToLower().Contains(location));
+            }
+
+            if (filter.MinRating != null)
+            {
+                query = query.Where(h => h.Rating >= filter.MinRating);
+            }
+
+            if (filter.BoardBasis != null)
+            {
+                query = query.Where(h => h.BoardBasis == filter.BoardBasis);
+            }
+
+            return query.OrderBy(h => h.Id).ToList();
         }
 
         /// <summary>

@@ -30,11 +30,20 @@ namespace hotels.Tests
                 {
                     Id = 1,
                     Name = "Hotel 1",
+                    Location = "Maldives",
+                    Rating = 4.9f,
                     BoardBasis = EBoardBasis.AllInclusive,
                     DatesOfTravel = new List<string> { "2024-01-01", "2024-01-07" },
                     Rooms = new List<Room> { new Room { RoomType = ERoomType.DeluxeSuite, Amount = 5 } }
                 },
-                new Hotel { Id = 2, Name = "Hotel 2" });
+                new Hotel
+                {
+                    Id = 2,
+                    Name = "Hotel 2",
+                    Location = "Swiss Alps",
+                    Rating = 4.2f,
+                    BoardBasis = EBoardBasis.BednBreakfast
+                });
             _db.SaveChanges();
 
             // Forget what we just saved, so the tests really read from the database
@@ -54,7 +63,7 @@ namespace hotels.Tests
             var repository = new DbHotelRepository(_db);
 
             // Act
-            var hotels = repository.GetHotels();
+            var hotels = repository.GetHotels(new HotelFilter());
 
             // Assert
             Assert.Equal(2, hotels.Count);
@@ -187,6 +196,65 @@ namespace hotels.Tests
 
             // Assert
             Assert.False(deleted);
+        }
+
+        [Fact]
+        public void GetHotels_FilterByLocation_IgnoresUpperAndLowerCase()
+        {
+            // Arrange
+            var repository = new DbHotelRepository(_db);
+
+            // Act
+            var hotels = repository.GetHotels(new HotelFilter { Location = "swiss" });
+
+            // Assert
+            var hotel = Assert.Single(hotels);
+            Assert.Equal("Hotel 2", hotel.Name);
+        }
+
+        [Fact]
+        public void GetHotels_FilterByMinRating_ReturnsOnlyBetterHotels()
+        {
+            // Arrange
+            var repository = new DbHotelRepository(_db);
+
+            // Act
+            var hotels = repository.GetHotels(new HotelFilter { MinRating = 4.5f });
+
+            // Assert
+            var hotel = Assert.Single(hotels);
+            Assert.Equal("Hotel 1", hotel.Name);
+        }
+
+        [Fact]
+        public void GetHotels_FilterByBoardBasis_ReturnsOnlyMatchingHotels()
+        {
+            // Arrange
+            var repository = new DbHotelRepository(_db);
+
+            // Act
+            var hotels = repository.GetHotels(new HotelFilter { BoardBasis = EBoardBasis.BednBreakfast });
+
+            // Assert
+            var hotel = Assert.Single(hotels);
+            Assert.Equal("Hotel 2", hotel.Name);
+        }
+
+        [Fact]
+        public void GetHotels_SeveralFilters_AllMustMatch()
+        {
+            // Arrange
+            var repository = new DbHotelRepository(_db);
+
+            // Act: Hotel 1 is in the Maldives, but it is not B&B
+            var hotels = repository.GetHotels(new HotelFilter
+            {
+                Location = "maldives",
+                BoardBasis = EBoardBasis.BednBreakfast
+            });
+
+            // Assert
+            Assert.Empty(hotels);
         }
     }
 }

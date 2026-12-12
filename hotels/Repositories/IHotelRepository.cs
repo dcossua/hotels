@@ -8,10 +8,11 @@ namespace hotels.Repositories
     public interface IHotelRepository
     {
         /// <summary>
-        /// Gets all hotels.
+        /// Gets the hotels that match the filter.
         /// </summary>
+        /// <param name="filter">The search criteria. Empty criteria are ignored.</param>
         /// <returns>A list of <see cref="Hotel"/></returns>
-        List<Hotel> GetHotels();
+        List<Hotel> GetHotels(HotelFilter filter);
 
         /// <summary>
         /// Gets a hotel by its id.

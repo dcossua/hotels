@@ -16,14 +16,16 @@ namespace hotels.Controllers
         {
             _repository = repository;
         }
-        /// <summary>
-        /// Get all hotels.
-        /// </summary>
-        /// <returns>A list of hotels</returns>
-        // GET: /api/hotels
-        [HttpGet]
-        public ActionResult<IEnumerable<Hotel>> GetAllHotels() => Ok(_repository.GetHotels());
 
+        /// <summary>
+        /// Get all hotels, optionally filtered.
+        /// </summary>
+        /// <param name="filter">Optional search criteria, from the query string.</param>
+        /// <returns>A list of hotels</returns>
+        // GET: /api/hotels?location=maldives&minRating=4.5&boardBasis=AllInclusive
+        [HttpGet]
+        public ActionResult<IEnumerable<Hotel>> GetAllHotels([FromQuery] HotelFilter filter) => Ok(_repository.GetHotels(filter));
+        
         /// <summary>
         /// Get the details of a hotel.
         /// </summary>
