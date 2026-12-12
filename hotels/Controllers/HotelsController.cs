@@ -46,5 +46,58 @@ namespace hotels.Controllers
             // Return the hotel
             return Ok(hotel);
         }
+
+        /// <summary>
+        /// Create a new hotel.
+        /// </summary>
+        /// <param name="request">The hotel data.</param>
+        /// <returns>The created hotel, with its new id</returns>
+        // POST: /api/hotels
+        [HttpPost]
+        public ActionResult<Hotel> CreateHotel(HotelRequest request)
+        {
+            var hotel = _repository.Add(request.ToHotel());
+
+            // 201 Created, with a "Location" header pointing to /api/hotels/{id}
+            return CreatedAtAction(nameof(GetHotelDetail), new { id = hotel.Id }, hotel);
+        }
+
+        /// <summary>
+        /// Update an existing hotel.
+        /// </summary>
+        /// <param name="id">Hotel ID</param>
+        /// <param name="request">The new hotel data.</param>
+        /// <returns>The updated hotel or an error message if it was not found</returns>
+        // PUT: /api/hotels/{id}
+        [HttpPut("{id:int}")]
+        public ActionResult<Hotel> UpdateHotel(int id, HotelRequest request)
+        {
+            var hotel = _repository.Update(id, request.ToHotel());
+
+            if (hotel == null)
+            {
+                return NotFound(Messages.GetMessage("Error_HotelNotFound"));
+            }
+
+            return Ok(hotel);
+        }
+
+        /// <summary>
+        /// Delete a hotel.
+        /// </summary>
+        /// <param name="id">Hotel ID</param>
+        /// <returns>Nothing, or an error message if it was not found</returns>
+        // DELETE: /api/hotels/{id}
+        [HttpDelete("{id:int}")]
+        public IActionResult DeleteHotel(int id)
+        {
+            if (!_repository.Delete(id))
+            {
+                return NotFound(Messages.GetMessage("Error_HotelNotFound"));
+            }
+
+            // 204 No Content: it worked and there is nothing to return
+            return NoContent();
+        }
     }
 }

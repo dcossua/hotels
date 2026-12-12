@@ -11,3 +11,46 @@ Accept: application/json
 ### Hotel that does not exist (404)
 GET {{hotels_HostAddress}}/api/hotels/99
 Accept: application/json
+
+### Create a hotel
+POST {{hotels_HostAddress}}/api/hotels
+Content-Type: application/json
+
+{
+  "name": "Lisbon Lights",
+  "location": "Lisbon, Portugal",
+  "rating": 4.3,
+  "imageUrl": "https://example.com/images/lisbon-lights.jpg",
+  "datesOfTravel": ["2025-05-01", "2025-05-08"],
+  "boardBasis": "BreakfastIncluded",
+  "rooms": [
+    { "roomType": "StandardRoom", "amount": 12 },
+    { "roomType": "FamilySuite", "amount": 2 }
+  ]
+}
+
+### Update hotel 1
+PUT {{hotels_HostAddress}}/api/hotels/1
+Content-Type: application/json
+
+{
+  "name": "Seaside Paradise (renovated)",
+  "location": "Maldives",
+  "rating": 5,
+  "boardBasis": "AllInclusive",
+  "rooms": [
+    { "roomType": "BeachfrontSuite", "amount": 4 }
+  ]
+}
+
+### Delete hotel 2
+DELETE {{hotels_HostAddress}}/api/hotels/2
+
+### Invalid data (400): no name and rating out of range
+POST {{hotels_HostAddress}}/api/hotels
+Content-Type: application/json
+
+{
+  "location": "Nowhere",
+  "rating": 9
+}

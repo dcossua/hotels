@@ -25,6 +25,14 @@ namespace hotels.Tests
             repository.Setup(r => r.GetHotelById(It.IsAny<int>()))
                       .Returns((int id) => _hotels.FirstOrDefault(h => h.Id == id));
 
+            // Add: pretend the database gives the new hotel the id 3
+            repository.Setup(r => r.Add(It.IsAny<Hotel>()))
+                      .Returns((Hotel hotel) => { hotel.Id = 3; return hotel; });
+
+            // Update and Delete only work for hotel 1 (for any other id, a mock returns null / false)
+            repository.Setup(r => r.Update(1, It.IsAny<Hotel>()))
+                      .Returns((int id, Hotel hotel) => { hotel.Id = id; return hotel; });
+            repository.Setup(r => r.Delete(1)).Returns(true);
             _controller = new HotelsController(repository.Object);
         }
 
@@ -59,6 +67,71 @@ namespace hotels.Tests
 
             // Assert
             Assert.IsType<NotFoundObjectResult>(result.Result);
+        }
+
+        [Fact]
+        public void CreateHotel_ReturnsCreatedWithNewHotel()
+        {
+            // Arrange
+            var request = new HotelRequest { Name = "New hotel", Location = "Lisbon" };
+
+            // Act
+            var result = _controller.CreateHotel(request);
+
+            // Assert
+            var created = Assert.IsType<CreatedAtActionResult>(result.Result);
+            Assert.Equal(nameof(HotelsController.GetHotelDetail), created.ActionName);
+            var hotel = Assert.IsType<Hotel>(created.Value);
+            Assert.Equal(3, hotel.Id);
+            Assert.Equal("New hotel", hotel.Name);
+        }
+
+        [Fact]
+        public void UpdateHotel_ExistingId_ReturnsOkWithUpdatedHotel()
+        {
+            // Arrange
+            var request = new HotelRequest { Name = "Renamed", Location = "Madrid" };
+
+            // Act
+            var result = _controller.UpdateHotel(1, request);
+
+            // Assert
+            var ok = Assert.IsType<OkObjectResult>(result.Result);
+            var hotel = Assert.IsType<Hotel>(ok.Value);
+            Assert.Equal("Renamed", hotel.Name);
+        }
+
+        [Fact]
+        public void UpdateHotel_UnknownId_ReturnsNotFound()
+        {
+            // Arrange
+            var request = new HotelRequest { Name = "Renamed", Location = "Madrid" };
+
+            // Act
+            var result = _controller.UpdateHotel(99, request);
+
+            // Assert
+            Assert.IsType<NotFoundObjectResult>(result.Result);
+        }
+
+        [Fact]
+        public void DeleteHotel_ExistingId_ReturnsNoContent()
+        {
+            // Act
+            var result = _controller.DeleteHotel(1);
+
+            // Assert
+            Assert.IsType<NoContentResult>(result);
+        }
+
+        [Fact]
+        public void DeleteHotel_UnknownId_ReturnsNotFound()
+        {
+            // Act
+            var result = _controller.DeleteHotel(99);
+
+            // Assert
+            Assert.IsType<NotFoundObjectResult>(result);
         }
     }
 }

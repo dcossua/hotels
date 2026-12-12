@@ -36,5 +36,68 @@ namespace hotels.Repositories.Impl
         {
             return _db.Hotels.Include(h => h.Rooms).AsNoTracking().FirstOrDefault(hotel => hotel.Id == id);
         }
+
+        /// <summary>
+        /// Saves a new hotel.
+        /// </summary>
+        /// <param name="hotel">The hotel to save.</param>
+        /// <returns>The saved <see cref="Hotel"/>, with the ids the database gave it.</returns>
+        public Hotel Add(Hotel hotel)
+        {
+            _db.Hotels.Add(hotel);
+            _db.SaveChanges();
+            return hotel;
+        }
+
+        /// <summary>
+        /// Replaces the data of an existing hotel, rooms included.
+        /// </summary>
+        /// <param name="id">The id of the hotel to update.</param>
+        /// <param name="hotel">The new data.</param>
+        /// <returns>The updated <see cref="Hotel"/>, or <c>null</c> if there is no hotel with that id.</returns>
+        public Hotel? Update(int id, Hotel hotel)
+        {
+            // Here we DO want tracking: EF watches the changes and saves them
+            var existing = _db.Hotels.Include(h => h.Rooms).FirstOrDefault(h => h.Id == id);
+
+            if (existing == null)
+            {
+                return null;
+            }
+
+            existing.Name = hotel.Name;
+            existing.Location = hotel.Location;
+            existing.Rating = hotel.Rating;
+            existing.ImageUrl = hotel.ImageUrl;
+            existing.DatesOfTravel = hotel.DatesOfTravel;
+            existing.BoardBasis = hotel.BoardBasis;
+
+            // Replace the rooms: EF deletes the old ones and inserts the new ones
+            existing.Rooms.Clear();
+            existing.Rooms.AddRange(hotel.Rooms);
+
+            _db.SaveChanges();
+            return existing;
+        }
+
+        /// <summary>
+        /// Deletes a hotel and its rooms.
+        /// </summary>
+        /// <param name="id">The id of the hotel to delete.</param>
+        /// <returns><c>true</c> if it was deleted, <c>false</c> if there is no hotel with that id.</returns>
+        public bool Delete(int id)
+        {
+            var existing = _db.Hotels.Find(id);
+
+            if (existing == null)
+            {
+                return false;
+            }
+
+            // The database deletes its rooms too (ON DELETE CASCADE)
+            _db.Hotels.Remove(existing);
+            _db.SaveChanges();
+            return true;
+        }
     }
 }

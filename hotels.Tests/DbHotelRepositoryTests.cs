@@ -93,5 +93,100 @@ namespace hotels.Tests
             // Assert
             Assert.Null(hotel);
         }
+
+        [Fact]
+        public void Add_NewHotel_SavesItWithIds()
+        {
+            // Arrange
+            var repository = new DbHotelRepository(_db);
+            var hotel = new Hotel
+            {
+                Name = "Hotel 3",
+                Rooms = new List<Room> { new Room { RoomType = ERoomType.FamilyRoom, Amount = 2 } }
+            };
+
+            // Act
+            var saved = repository.Add(hotel);
+
+            // Assert
+            Assert.NotEqual(0, saved.Id);
+            _db.ChangeTracker.Clear();
+            var fromDb = repository.GetHotelById(saved.Id);
+            Assert.NotNull(fromDb);
+            Assert.Equal("Hotel 3", fromDb.Name);
+            var room = Assert.Single(fromDb.Rooms);
+            Assert.Equal(saved.Id, room.HotelId);
+        }
+
+        [Fact]
+        public void Update_ExistingId_ChangesDataAndReplacesRooms()
+        {
+            // Arrange
+            var repository = new DbHotelRepository(_db);
+            var newData = new Hotel
+            {
+                Name = "Renamed",
+                Rooms = new List<Room>
+                {
+                    new Room { RoomType = ERoomType.BeachVilla, Amount = 1 },
+                    new Room { RoomType = ERoomType.GardenRoom, Amount = 4 }
+                }
+            };
+
+            // Act
+            var updated = repository.Update(1, newData);
+
+            // Assert
+            Assert.NotNull(updated);
+            _db.ChangeTracker.Clear();
+            var fromDb = repository.GetHotelById(1);
+            Assert.NotNull(fromDb);
+            Assert.Equal("Renamed", fromDb.Name);
+            Assert.Equal(2, fromDb.Rooms.Count);
+            Assert.DoesNotContain(fromDb.Rooms, r => r.RoomType == ERoomType.DeluxeSuite);
+            Assert.Equal(2, _db.Rooms.Count());   // the old room was deleted, not left orphaned
+        }
+
+        [Fact]
+        public void Update_UnknownId_ReturnsNull()
+        {
+            // Arrange
+            var repository = new DbHotelRepository(_db);
+
+            // Act
+            var updated = repository.Update(99, new Hotel { Name = "Nobody" });
+
+            // Assert
+            Assert.Null(updated);
+        }
+
+        [Fact]
+        public void Delete_ExistingId_RemovesHotelAndItsRooms()
+        {
+            // Arrange
+            var repository = new DbHotelRepository(_db);
+
+            // Act
+            var deleted = repository.Delete(1);
+
+            // Assert
+            Assert.True(deleted);
+            _db.ChangeTracker.Clear();
+            Assert.Null(repository.GetHotelById(1));
+            Assert.Empty(_db.Rooms);
+        }
+
+        [Fact]
+        public void Delete_UnknownId_ReturnsFalse()
+        {
+            // Arrange
+            var repository = new DbHotelRepository(_db);
+
+            // Act
+            var deleted = repository.Delete(99);
+
+            // Assert
+            Assert.False(deleted);
+        }
     }
 }
