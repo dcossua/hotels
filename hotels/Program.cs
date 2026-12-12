@@ -8,8 +8,6 @@ var builder = WebApplication.CreateBuilder(args);
 // Configuring repository
 builder.Services.AddScoped<IHotelRepository, HotelRepository>();
 
-// Add services to the container.
-builder.Services.AddControllers();
 // Configuring Swagger/OpenAPI
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
