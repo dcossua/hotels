@@ -10,10 +10,16 @@ namespace hotels.Repositories.Impl
     /// </summary>
     public class HotelRepository : IHotelRepository
     {
+        private readonly string _filePath;
+
         /// <summary>
-        /// Path to hotels database.
+        /// Creates a repository that reads hotels from the given JSON file.
         /// </summary>
-        private readonly string _filePath = Path.Combine(Directory.GetCurrentDirectory(), "App_Data", "hotels.json");
+        /// <param name="filePath">Path to the JSON file with the hotels.</param>
+        public HotelRepository(string filePath)
+        {
+            _filePath = filePath;
+        }
 
         /// <summary>
         /// Gets all hotels.

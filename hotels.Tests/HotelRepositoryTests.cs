@@ -1,92 +1,83 @@
 ﻿using hotels.Enums;
-using hotels.Models;
-using hotels.Repositories;
-using Moq;
-using Xunit;
-using System.Collections.Generic;
-using System.Linq;
+using hotels.Repositories.Impl;
 
 namespace hotels.Tests
 {
-    public class HotelRepositoryTests
+    public class HotelRepositoryTests : IDisposable
     {
-        private readonly Mock<IHotelRepository> _mockRepository;
-        private readonly List<Hotel> _hotels;
+        // Each test gets its own temporary file, so tests never interfere with each other
+        private readonly string _filePath = Path.Combine(Path.GetTempPath(), $"hotels-test-{Guid.NewGuid()}.json");
 
-        public HotelRepositoryTests()
+        // xUnit calls Dispose after every test: we clean up the temporary file
+        public void Dispose()
         {
-            _mockRepository = new Mock<IHotelRepository>();
-            _hotels = new List<Hotel>
+            if (File.Exists(_filePath))
             {
-                new Hotel
-                {
-                    Id = 1,
-                    Name = "Hotel 1",
-                    Location = "Location 1",
-                    Rating = 4.5f,
-                    ImageUrl = "url1",
-                    BoardBasis = EBoardBasis.AllInclusive,
-                    Rooms = new List<Room>
-                    {
-                        new Room { RoomType = ERoomType.DeluxeSuite, Amount = 5 }
-                    }
-                },
-                new Hotel
-                {
-                    Id = 2,
-                    Name = "Hotel 2",
-                    Location = "Location 2",
-                    Rating = 4.0f,
-                    ImageUrl = "url2",
-                    BoardBasis = EBoardBasis.FullBoard,
-                    Rooms = new List<Room>
-                    {
-                        new Room { RoomType = ERoomType.StandardRoom, Amount = 10 }
-                    }
-                }
-            };
-
-            _mockRepository.Setup(repo => repo.GetHotels()).Returns(_hotels);
+                File.Delete(_filePath);
+            }
         }
 
         [Fact]
-        public void GetHotels_ReturnsListOfHotels()
+        public void GetHotels_FileWithHotels_ReturnsAllHotels()
         {
+            // Arrange
+            File.WriteAllText(_filePath, """
+                [
+                  {
+                    "id": 1,
+                    "name": "Hotel 1",
+                    "location": "Madrid",
+                    "rating": 4.5,
+                    "boardBasis": "AllInclusive",
+                    "rooms": [ { "roomType": "DeluxeSuite", "amount": 5 } ]
+                  },
+                  { "id": 2, "name": "Hotel 2" }
+                ]
+                """);
+            var repository = new HotelRepository(_filePath);
+
             // Act
-            var hotels = _mockRepository.Object.GetHotels();
+            var hotels = repository.GetHotels();
 
             // Assert
-            Assert.NotNull(hotels);
             Assert.Equal(2, hotels.Count);
+
+            var hotel = hotels[0];
+            Assert.Equal(1, hotel.Id);
+            Assert.Equal("Hotel 1", hotel.Name);
+            Assert.Equal("Madrid", hotel.Location);
+            Assert.Equal(4.5f, hotel.Rating);
+            Assert.Equal(EBoardBasis.AllInclusive, hotel.BoardBasis);
+            Assert.Single(hotel.Rooms);
+            Assert.Equal(ERoomType.DeluxeSuite, hotel.Rooms[0].RoomType);
+            Assert.Equal(5, hotel.Rooms[0].Amount);
         }
 
         [Fact]
-        public void GetHotels_ReturnsCorrectHotelDetails()
+        public void GetHotels_FileDoesNotExist_ReturnsEmptyList()
         {
+            // Arrange: we never create the file
+            var repository = new HotelRepository(_filePath);
+
             // Act
-            var hotel1 = _mockRepository.Object.GetHotels().FirstOrDefault(m => m.Id == 1);
+            var hotels = repository.GetHotels();
 
             // Assert
-            Assert.NotNull(hotel1);
-            Assert.Equal(1, hotel1.Id);
-            Assert.Equal("Hotel 1", hotel1.Name);
-            Assert.Equal("Location 1", hotel1.Location);
-            Assert.Equal(4.5f, hotel1.Rating);
-            Assert.Equal("url1", hotel1.ImageUrl);
-            Assert.Equal(EBoardBasis.AllInclusive, hotel1.BoardBasis);
-            Assert.Single(hotel1.Rooms);
-            Assert.Equal(ERoomType.DeluxeSuite, hotel1.Rooms[0].RoomType);
-            Assert.Equal(5, hotel1.Rooms[0].Amount);
+            Assert.Empty(hotels);
         }
 
         [Fact]
-        public void GetHotels_ReturnNullHotel()
+        public void GetHotels_EmptyArray_ReturnsEmptyList()
         {
+            // Arrange
+            File.WriteAllText(_filePath, "[]");
+            var repository = new HotelRepository(_filePath);
+
             // Act
-            var hotel1 = _mockRepository.Object.GetHotels().FirstOrDefault(m => m.Id == 3);
+            var hotels = repository.GetHotels();
 
             // Assert
-            Assert.Null(hotel1);
+            Assert.Empty(hotels);
         }
     }
 }

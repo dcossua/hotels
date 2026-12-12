@@ -6,7 +6,8 @@ using hotels.Repositories.Impl;
 var builder = WebApplication.CreateBuilder(args);
 
 // Configuring repository
-builder.Services.AddScoped<IHotelRepository, HotelRepository>();
+var hotelsFilePath = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "hotels.json");
+builder.Services.AddScoped<IHotelRepository>(_ => new HotelRepository(hotelsFilePath));
 
 // Configuring Swagger/OpenAPI
 builder.Services.AddEndpointsApiExplorer();
