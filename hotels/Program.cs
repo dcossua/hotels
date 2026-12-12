@@ -1,13 +1,19 @@
 using System.Text.Json.Serialization;
+using hotels.Data;
 using hotels.Repositories;
 using hotels.Repositories.Impl;
+using Microsoft.EntityFrameworkCore;
 
 
 var builder = WebApplication.CreateBuilder(args);
 
+// Configuring database
+var appDataPath = Path.Combine(builder.Environment.ContentRootPath, "App_Data");
+var databasePath = Path.Combine(appDataPath, "hotels.db");
+builder.Services.AddDbContext<HotelsDbContext>(options => options.UseSqlite($"Data Source={databasePath}"));
+
 // Configuring repository
-var hotelsFilePath = Path.Combine(builder.Environment.ContentRootPath, "App_Data", "hotels.json");
-builder.Services.AddScoped<IHotelRepository>(_ => new HotelRepository(hotelsFilePath));
+builder.Services.AddScoped<IHotelRepository, DbHotelRepository>();
 
 // Configuring Swagger/OpenAPI
 builder.Services.AddEndpointsApiExplorer();
@@ -20,6 +26,13 @@ builder.Services.AddControllers().AddJsonOptions(options =>
 });
 
 var app = builder.Build();
+
+// Create the database and load the initial hotels the first time
+using (var scope = app.Services.CreateScope())
+{
+    var db = scope.ServiceProvider.GetRequiredService<HotelsDbContext>();
+    DatabaseSeeder.Seed(db, Path.Combine(appDataPath, "hotels.json"));
+}
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
